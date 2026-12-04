@@ -1,4 +1,10 @@
 import { Composition } from "remotion";
+import {
+  CoAiPanorama,
+  COAI_TOTAL_DURATION_FRAMES,
+  coAiPanoramaSchema,
+} from "./videos/CoAiPanorama";
+import { COAI_FPS } from "./videos/CoAiPanorama/data";
 import { HelloWorld, helloWorldSchema } from "./videos/HelloWorld";
 
 // Each <Composition> is an entry in the sidebar!
@@ -6,6 +12,26 @@ import { HelloWorld, helloWorldSchema } from "./videos/HelloWorld";
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id="CoAiPanorama"
+        component={CoAiPanorama}
+        durationInFrames={COAI_TOTAL_DURATION_FRAMES}
+        fps={COAI_FPS}
+        width={1920}
+        height={1080}
+        schema={coAiPanoramaSchema}
+        defaultProps={{
+          titleMain: "30年拉扯与流量密码",
+          titleSub: "名侦探柯南“柯哀”关系全景解析",
+          accentCrimson: "#E11D48",
+          accentCyan: "#38BDF8",
+          accentGold: "#F59E0B",
+          showSubtitles: true,
+          showChapterRail: true,
+          bgmVolume: 0.22,
+          voiceVolume: 1.0,
+        }}
+      />
       <Composition
         // You can take the "id" to render a video:
         // pnpm remotion render HelloWorld
