@@ -24,6 +24,20 @@ pnpm dev
 pnpm exec remotion render HelloWorld
 ```
 
+如果渲染时遇到 `heap out of memory` 错误，可以设置 `NODE_OPTIONS` 环境变量增大 Node.js 内存上限后再执行：
+
+- **macOS / Linux（bash/zsh）**：
+  ```bash
+  NODE_OPTIONS="--max-old-space-size=12288" pnpm exec remotion render HelloWorld
+  ```
+- **Windows（PowerShell）**：
+  ```powershell
+  $env:NODE_OPTIONS="--max-old-space-size=12288"
+  pnpm exec remotion render HelloWorld
+  ```
+
+> `--max-old-space-size=12288` 用于设置 Node.js（V8 引擎）老生代堆内存的最大上限，单位是 MB，`12288` 即 **12 GB**。可根据本机可用内存按需调整（例如 `8192` 为 8 GB、`16384` 为 16 GB）。
+
 ## 多媒体生成以及临时脚本
 
 建议提前安装好下面的工具，这样方便AI进行一些自动化任务，临时脚本会被放在`scratch/`目录。
