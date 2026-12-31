@@ -213,9 +213,9 @@ typography:
      - **标点清洗**：单屏字幕**末尾一律去除句号、逗号、顿号**（仅保留必要的问号 `？`、感叹号 `！` 或引号 `「」`）；句中短停顿优先直接翻页或用单个空格分隔；若保留标点，严禁标点符号出现在行首。
    - **规则 D · 空白符敏感与中英混排间距（Whitespace Preservation）**：
      - `@remotion/captions` 对 `text` 字段中的空白符敏感：英文单词 token 前必须保留前导空格（如 `" timeline"`）；中文汉字与英文术语/数字之间保留半角空格或通过独立样式胶囊自然隔开。
-   - **规则 E · 逐词/逐词组焦点高亮与术语胶囊（Active Token & Code Pill）**：
-     - 遵循 *"Move only what is live"* 法则：字幕翻页入场仅做 `120ms` 的轻微上浮淡入（`translateY(8px → 0)`），落定后整行位置保持静止，**仅随音频进度高亮当前正在朗读的词组（Token）**（当前词 `#FFFFFF` + 底部 `#10B981` 指示线或 `#34D399` 高亮；未读词 `#CBD5E1`）。
-     - 字幕中出现的 HTML 属性、CLI 命令、API 名称（如 `data-start`、`window.__timelines`、`/hyperframes`），统一使用 `FONT_MONO` 等宽字体 + `rgba(16, 185, 129, 0.16)` 圆角代码胶囊渲染。
+   - **规则 E · 静态常规字幕渲染（Static Plain Subtitle Bar）**：
+     - 字幕翻页入场仅做轻微上浮淡入（`translateY(8px → 0)` + `opacity(0 → 1)`），落定后整行位置与样式保持静止。
+     - 整页字幕统一使用 `FONT_SANS` + `textPrimary`（`#F8FAFC`）常规文本与稳定的半透明深色底栏（`rgba(9, 13, 22, 0.88)` + `borderSubtle` 描边），**不做基于语音进度的逐词变色、背景胶囊跳变或下划线高亮**。
    - **规则 F · 静音区间自动隐藏（Clean Silence Gaps）**：
      - 当两句旁白之间存在超过 `400ms` 的呼吸停顿或章节过场音乐时，底部字幕胶囊必须完全淡出隐藏，不得让上一句残留在画面上。
 

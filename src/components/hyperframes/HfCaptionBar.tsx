@@ -2,7 +2,6 @@ import type { Caption } from "@remotion/captions";
 import React, { useMemo } from "react";
 import { Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { FONT_SANS, HF_COLORS, HF_LAYOUT } from "./tokens";
-import { FONT_MONO_CJK, hexToRgba } from "./utils";
 
 interface CaptionPage {
   tokens: Caption[];
@@ -178,28 +177,9 @@ export function segmentCaptionToken(
 export const HfCaptionBar: React.FC<HfCaptionBarProps> = ({
   captions,
   voiceStartFrame,
-  brandColor = HF_COLORS.brandNeon,
-  accentColor = HF_COLORS.accentCyan,
-  extraCodeTerms,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-
-  const safeExtraRegex = useMemo(() => {
-    if (!extraCodeTerms) {
-      return null;
-    }
-    return new RegExp(
-      extraCodeTerms.source,
-      extraCodeTerms.flags.replace(/[gy]/g, ""),
-    );
-  }, [extraCodeTerms]);
-
-  const isDefaultBrand =
-    brandColor.toLowerCase() === HF_COLORS.brandPrimary.toLowerCase() ||
-    brandColor.toLowerCase() === HF_COLORS.brandNeon.toLowerCase();
-  const borderBrand = isDefaultBrand ? HF_COLORS.brandPrimary : brandColor;
-  const highlightBrand = isDefaultBrand ? HF_COLORS.brandNeon : brandColor;
 
   const pages = useMemo<CaptionPage[]>(() => {
     const result: CaptionPage[] = [];
@@ -247,6 +227,15 @@ export const HfCaptionBar: React.FC<HfCaptionBarProps> = ({
   }
 
   const page = pages[activePageIndex];
+  const pageText = page.tokens
+    .map((tok) => tok.text)
+    .join("")
+    .trim();
+
+  if (!pageText) {
+    return null;
+  }
+
   const enterProgress = interpolate(
     currentVoiceMs,
     [page.startMs - 80, page.startMs + 80],
@@ -284,120 +273,33 @@ export const HfCaptionBar: React.FC<HfCaptionBarProps> = ({
       <div
         style={{
           maxWidth: 1680,
-          padding: "8px 26px",
-          borderRadius: 14,
-          backgroundColor: "rgba(9, 13, 22, 0.92)",
-          border: `1.5px solid ${hexToRgba(borderBrand, 0.45)}`,
-          boxShadow: `0 10px 32px rgba(0, 0, 0, 0.72), 0 0 20px ${hexToRgba(borderBrand, 0.14)}`,
-          backdropFilter: "blur(14px)",
+          padding: "7px 26px",
+          borderRadius: 12,
+          backgroundColor: "rgba(9, 13, 22, 0.88)",
+          border: `1.5px solid ${HF_COLORS.borderSubtle}`,
+          boxShadow: "0 8px 28px rgba(0, 0, 0, 0.65)",
+          backdropFilter: "blur(12px)",
           display: "inline-flex",
           alignItems: "center",
-          gap: 12,
+          justifyContent: "center",
           opacity: enterProgress,
           transform: `translateY(${translateY}px)`,
           whiteSpace: "nowrap",
         }}
       >
-        {/* Voice indicator dot */}
         <span
           style={{
-            width: 10,
-            height: 10,
-            borderRadius: "50%",
-            backgroundColor: highlightBrand,
-            boxShadow: `0 0 10px ${highlightBrand}`,
-            flexShrink: 0,
-          }}
-        />
-
-        {/* Single-line tokens */}
-        <div
-          style={{
             fontFamily: FONT_SANS,
-            fontSize: 29,
+            fontSize: 30,
             fontWeight: 700,
-            lineHeight: 1.3,
+            lineHeight: 1.4,
             letterSpacing: "0.02em",
-            display: "inline-flex",
-            alignItems: "center",
-            flexWrap: "nowrap",
+            color: HF_COLORS.textPrimary,
+            whiteSpace: "pre",
           }}
         >
-          {page.tokens.map((tok, idx) => {
-            const isActive =
-              currentVoiceMs >= tok.startMs - 30 &&
-              currentVoiceMs <= tok.endMs + 60;
-            const isPast = currentVoiceMs > tok.endMs + 60;
-            const segments = segmentCaptionToken(
-              tok.text,
-              CODE_TERM_REGEX,
-              safeExtraRegex,
-            );
-            const hasCodeSegment = segments.some((seg) => seg.isCode);
-
-            const textColor = isActive
-              ? highlightBrand
-              : isPast
-                ? HF_COLORS.textPrimary
-                : "rgba(203, 213, 225, 0.78)";
-
-            return (
-              <span
-                key={`${tok.startMs}-${idx}`}
-                style={{
-                  position: "relative",
-                  color: textColor,
-                  fontFamily: FONT_SANS,
-                  fontSize: 30,
-                  backgroundColor: isActive
-                    ? hexToRgba(borderBrand, 0.18)
-                    : "transparent",
-                  padding: isActive ? "2px 8px" : "2px 1px",
-                  margin: isActive ? "0 2px" : "0",
-                  borderRadius: 8,
-                  borderBottom: isActive
-                    ? `2.5px solid ${highlightBrand}`
-                    : "2.5px solid transparent",
-                  textShadow: isActive
-                    ? `0 0 16px ${hexToRgba(highlightBrand, 0.45)}`
-                    : "none",
-                  whiteSpace: "pre",
-                  display: "inline-flex",
-                  alignItems: "center",
-                }}
-              >
-                {segments.map((seg, segIdx) =>
-                  seg.isCode ? (
-                    <span
-                      key={segIdx}
-                      style={{
-                        fontFamily: FONT_MONO_CJK,
-                        fontSize: 27,
-                        backgroundColor: isActive
-                          ? "transparent"
-                          : hexToRgba(accentColor, 0.14),
-                        padding: isActive ? "0 2px" : "2px 8px",
-                        margin: isActive
-                          ? "0 1px"
-                          : hasCodeSegment
-                            ? "0 2px"
-                            : "0",
-                        borderRadius: 7,
-                        whiteSpace: "pre",
-                      }}
-                    >
-                      {seg.text}
-                    </span>
-                  ) : (
-                    <span key={segIdx} style={{ whiteSpace: "pre" }}>
-                      {seg.text}
-                    </span>
-                  ),
-                )}
-              </span>
-            );
-          })}
-        </div>
+          {pageText}
+        </span>
       </div>
     </div>
   );

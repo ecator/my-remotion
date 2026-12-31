@@ -36,9 +36,6 @@ export const HelloWorld: React.FC<HelloWorldProps> = ({
   const frame = useCurrentFrame();
   const { durationInFrames, fps } = useVideoConfig();
 
-  // Voiceover active window (frames 55 to 215)
-  const isVoiceActive = frame >= 55 && frame <= 215;
-
   return (
     <AbsoluteFill style={{ backgroundColor: "#090514" }}>
       {/* Haibara Ai Detective Suspense Jazz BGM (with automatic ducking during voiceover) */}
@@ -153,12 +150,8 @@ export const HelloWorld: React.FC<HelloWorldProps> = ({
               padding: "14px 38px",
               borderRadius: 20,
               backgroundColor: "rgba(15, 23, 42, 0.84)",
-              border: isVoiceActive
-                ? "1.5px solid rgba(225, 29, 72, 0.78)"
-                : "1px solid rgba(56, 189, 248, 0.45)",
-              boxShadow: isVoiceActive
-                ? "0 0 28px rgba(225, 29, 72, 0.32), 0 8px 30px rgba(0, 0, 0, 0.65)"
-                : "0 8px 30px rgba(0, 0, 0, 0.55)",
+              border: "1px solid rgba(56, 189, 248, 0.45)",
+              boxShadow: "0 8px 30px rgba(0, 0, 0, 0.55)",
             }}
           >
             {/* Japanese voiceover line + VOICE indicator */}
@@ -181,10 +174,8 @@ export const HelloWorld: React.FC<HelloWorldProps> = ({
                   fontSize: 14,
                   fontFamily: "Consolas, 'Courier New', monospace",
                   fontWeight: 700,
-                  color: isVoiceActive ? "#FB7185" : "#38BDF8",
-                  backgroundColor: isVoiceActive
-                    ? "rgba(225, 29, 72, 0.2)"
-                    : "rgba(56, 189, 248, 0.15)",
+                  color: "#38BDF8",
+                  backgroundColor: "rgba(56, 189, 248, 0.15)",
                   padding: "4px 10px",
                   borderRadius: 6,
                   letterSpacing: 1,
